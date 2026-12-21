@@ -55,7 +55,7 @@ Every API response carries `x-core-calls` (how many Core calls that request made
 | Fix | Where | What it does |
 |---|---|---|
 | A. Claim max age | `src/fixes/maxAge.ts` | `UserRoleClaim.validators.includes("admin", 0)` refetches the roles on each request. `/fix-a5` uses 5 s as a middle ground. |
-| B. Read roles from Core | `src/fixes/readFromCore.ts` | Middleware that calls `getRolesForUser` and ignores the token's copy. |
+| B. Read roles from Core | `src/fixes/readFromCore.ts` | Middleware that calls `getRolesForUser` and ignores the token's copy. A missing role raises the SDK's `INVALID_CLAIMS` error, so the 403 has the same `claimValidationErrors` body as a failed role validator. |
 | C. Update sessions by handle | `src/fixes/updateByHandle.ts` | After the demotion, `fetchAndSetClaim` on every session handle of the user. |
 | D. Revoke + checkDatabase | `src/fixes/revoke.ts` | `revokeAllSessionsForUser`, plus `checkDatabase: true` on sensitive routes. |
 

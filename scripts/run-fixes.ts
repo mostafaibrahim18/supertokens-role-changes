@@ -28,6 +28,9 @@ const checks: Check[] = [];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const expect = (fix: string, what: string, expected: string | number, actual: string | number) =>
   checks.push({ fix, what, expected, actual });
+// The claim id in a 403 body, if it uses the SDK's invalid-claim format.
+const claimId = (body: unknown) =>
+  (body as { claimValidationErrors?: { id?: string }[] })?.claimValidationErrors?.[0]?.id ?? "none";
 
 let admin: Tokens;
 
@@ -82,6 +85,7 @@ async function main() {
     const next = await hit(fix, "teammate, next request", "DELETE", "/fix-a/projects/42", teammate);
     const plain = await hit(fix, "teammate, same token on a route without max age", "DELETE", "/projects/42", teammate);
     expect(fix, "next request", 403, next.status);
+    expect(fix, "403 body: SDK invalid-claim format", "st-role", claimId(next.body));
     expect(fix, "same token, route without max age", 200, plain.status);
     expect(fix, "Core calls per request", 2, steady.coreCalls);
     expect(fix, "new access token per request", "yes", steady.newAccessToken ? "yes" : "no");
@@ -106,6 +110,7 @@ async function main() {
     const { teammate, demoteCalls } = await demotedTeammate(fix, "none");
     const next = await hit(fix, "teammate, next request", "DELETE", "/fix-b/projects/42", teammate);
     expect(fix, "next request", 403, next.status);
+    expect(fix, "403 body: SDK invalid-claim format", "st-role", claimId(next.body));
     expect(fix, "Core calls per request", 1, steady.coreCalls);
     summaries.push({ fix, nextRequest: String(next.status), afterRefresh: "-", accessEnds: "next request, this route only", steadyCalls: String(steady.coreCalls), demoteCalls, newToken: "no", userSees: "403 on this route" });
   }

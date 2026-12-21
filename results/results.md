@@ -1,6 +1,6 @@
 # Four fixes, one demoted session
 
-- Run: 2026-12-21T14:15:06.155Z
+- Run: 2026-12-21T14:30:35.614Z
 - Core image: supertokens-postgresql:12.6 (Core API up to 5.8)
 - SDK: supertokens-node 24.1.0
 - Runtime: Node.js v24.15.0
@@ -17,7 +17,7 @@
 | D. Revoke + checkDatabase | 401 | 401 | next request on checkDatabase routes | 1 | 4 | no | 401, signs in again; other routes still return 200 |
 | C + B combined | 403 | 403 | next request on B routes; next refresh elsewhere | 1 on B routes, 0 elsewhere | 7 | no | 403 on B routes now, everywhere after refresh |
 
-## Checks (20 of 20 passed)
+## Checks (22 of 22 passed)
 
 | Fix | Check | Expected | Actual | Result |
 |---|---|---|---|---|
@@ -25,12 +25,14 @@
 | No fix (plain role check) | after refresh | 200 | 200 | PASS |
 | No fix (plain role check) | Core calls per request | 0 | 0 | PASS |
 | A. Claim max age 0 | next request | 403 | 403 | PASS |
+| A. Claim max age 0 | 403 body: SDK invalid-claim format | st-role | st-role | PASS |
 | A. Claim max age 0 | same token, route without max age | 200 | 200 | PASS |
 | A. Claim max age 0 | Core calls per request | 2 | 2 | PASS |
 | A. Claim max age 0 | new access token per request | yes | yes | PASS |
 | A. Claim max age 5 s | next request (claim < 5 s old) | 200 | 200 | PASS |
 | A. Claim max age 5 s | after waiting 6 s | 403 | 403 | PASS |
 | B. Read roles from Core | next request | 403 | 403 | PASS |
+| B. Read roles from Core | 403 body: SDK invalid-claim format | st-role | st-role | PASS |
 | B. Read roles from Core | Core calls per request | 1 | 1 | PASS |
 | C. Update sessions by handle | next request (token already issued) | 200 | 200 | PASS |
 | C. Update sessions by handle | after refresh | 403 | 403 | PASS |
