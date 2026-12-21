@@ -40,6 +40,14 @@ adminRouter.post("/admin/demote", adminOnly, async (req, res) => {
   res.json({ userId, rolesInCore: roles, then, sessionsTouched });
 });
 
+// Read-only: the user's current roles in Core (copy 1), for the token inspector.
+adminRouter.get("/admin/roles", adminOnly, async (req, res) => {
+  const userId = await findUserId(req.query.email);
+  if (!userId) return void res.status(404).json({ error: "user not found" });
+  const { roles } = await UserRoles.getRolesForUser(TENANT, userId);
+  res.json({ userId, rolesInCore: roles });
+});
+
 // Test helper: restores the role and signs the user out everywhere, so each run starts
 // from one fresh session.
 adminRouter.post("/admin/reset", adminOnly, async (req, res) => {

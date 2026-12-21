@@ -38,10 +38,15 @@ In a second terminal:
 ```bash
 npm run smoke                 # both users pass the admin check
 npm run reproduce             # demote; the old session keeps access through 3 refreshes
-npm run fixes                 # the same demoted session through the four fixes
+npm run inspect-token         # Core's roles vs the token's role, across 3 refreshes
+npm run fixes                 # the four fixes, plus C + B combined, with pass/fail checks
 ```
 
-`npm run reproduce` writes `results/reproduce.md`, and `npm run fixes` writes `results/results.md`. Both scripts reset the teammate first, so you can run them as often as you like.
+`npm run reproduce` writes `results/reproduce.md`, and `npm run fixes` writes `results/results.md`. Each file starts with the run's date and the Core image, SDK and Node versions. Every script resets the teammate first, so you can run them as often as you like.
+
+`npm run fixes` checks each result against the expected one (for example, fix A must return 403 on the next request and cost 2 Core calls) and exits with an error if any check fails. If you upgrade Core or the SDK, run it again: a failed check tells you the behaviour changed. Add `--verbose` to print every request.
+
+`npm run inspect-token` decodes the teammate's access token after sign-in, after the demotion and after each of three refreshes. The token's issue time (`iat`) moves with every refresh; the role claim's fetch time (`t`) never does.
 
 Every API response carries `x-core-calls` (how many Core calls that request made) and `x-core-paths` (which ones). The counter is the SDK's `networkInterceptor` plus `AsyncLocalStorage`; see `src/coreCounter.ts`.
 
@@ -65,9 +70,10 @@ See `results/results.md` for the summary table and every request, and `results/r
 - **C (update by handle):** the token already issued still works; 403 on every route after the next refresh. The cost is paid once, at demotion.
 - **D (revoke + checkDatabase):** 401 on the next request on checkDatabase routes; routes without checkDatabase accept the old token until it expires.
 - **checkDatabase on its own** does not catch a removed role: it checks that the session exists, not what it says.
+- **C + B combined:** 403 on the next request on routes with B, and on every route after the next refresh. B routes cost 1 Core call per request; the rest cost nothing.
 
 ## Notes
 
 - Pin your SDK version. supertokens-node 23.0.0 removed a 5-minute default max age for role claims, so older answers that say roles update within 5 minutes are out of date. The Go SDK still defaults to 300 s.
 - On supertokens-node 24.1.0 with Core 12.1+, payload changes made by session handle reach the token at the next refresh, not the next request (see the SDK changelog).
-- `/admin/reset` and `/admin/promote` are test helpers; don't ship them.
+- `/admin/reset`, `/admin/promote` and `/admin/roles` are test helpers; don't ship them.

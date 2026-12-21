@@ -1,6 +1,6 @@
 {
   "name": "supertokens-role-changes",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "description": "Make role changes take effect on the next request with SuperTokens: a demoted session run against four fixes.",
   "type": "module",
@@ -16,7 +16,8 @@
     "smoke": "tsx scripts/smoke.ts",
     "typecheck": "tsc --noEmit",
     "reproduce": "tsx scripts/reproduce.ts",
-    "fixes": "tsx scripts/run-fixes.ts"
+    "fixes": "tsx scripts/run-fixes.ts",
+    "inspect-token": "tsx scripts/inspect-token.ts"
   },
   "dependencies": {
     "dotenv": "17.2.3",
