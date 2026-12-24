@@ -29,7 +29,7 @@ From `npm run fixes`, which writes the full run to `results/results.md`. Each fi
 | A. Max age 0 | 403 | not measured | Next request, on that route | 2, plus a new token | 3 |
 | A. Max age 5 s | 200 | not measured | Within 5 s (403 after 6 s) | 0, then 2 once per 5 s | 3 |
 | B. Roles from Core | 403 | not measured | Next request, on that route | 1 | 3 |
-| C. Update by handle | 200 | 403 | Next refresh, on every route | 0 | 7 (1 session) |
+| C. Update by handle | 200 | 403 | Next refresh, on every route (up to 1 h by default) | 0 | 7 (1 session) |
 | D. Revoke + checkDatabase | 401 | 401 | Next request, on checkDatabase routes | 1 | 4 |
 | C + B combined | 403 | 403 | Next request on B routes; next refresh elsewhere | 1 on B routes, 0 elsewhere | 7 |
 
@@ -121,7 +121,7 @@ POST /admin/demote
 |---|---|---|
 | Destructive or sensitive: delete, billing, admin actions | B, or A with max age 0 | Ends access on the next request. B costs 1 Core call; A costs 2 and a new token. |
 | Every other route | C, run on every role change | Every route catches up at the next refresh, with no cost per request. |
-| The account itself is the risk: offboarding, compromise | D, plus checkDatabase on sensitive routes | Signs the user out. Routes without checkDatabase still need A or B. |
+| The account itself is the risk: offboarding, compromise | D, plus checkDatabase on sensitive routes | Signs the user out. Remove their roles too, so routes with A or B also refuse the old token. |
 | A short delay is acceptable | A with a small max age | Pays for Core calls once per window, not per request. |
 
 C and B combine well: run C on every role change and add B to the few routes where one stale request is too many.
